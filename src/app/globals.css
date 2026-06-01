@@ -1,26 +1,348 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-background: #fafaf9;
+  --color-foreground: #0a0a0a;
+  --color-subtle: #ebeae7;
+  --color-muted: #6b6b6b;
+  --color-faint: #b8b6b2;
+  --color-accent: #0a0a0a;
+  --color-inverse: #ffffff;
+
+  --font-sans: var(--font-inter), var(--font-noto-sans-jp), system-ui, -apple-system, sans-serif;
+  --font-jp: var(--font-noto-sans-jp), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="dark"] {
+  --color-background: #0a0a0a;
+  --color-foreground: #f5f4f0;
+  --color-subtle: #1a1a18;
+  --color-muted: #8b8a85;
+  --color-faint: #4a4945;
+  --color-accent: #f5f4f0;
+  --color-inverse: #0a0a0a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - 1.25rem));
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* ── Root cross-fade — refined curve, slightly longer on enter for grace ── */
+::view-transition-old(root) {
+  animation: vt-fade-out 360ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.992);
+    filter: blur(2px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.992);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ── Named transitions for elements that should morph across routes ── */
+/* Site wordmark in header — keep stable across navigations. */
+::view-transition-old(site-wordmark),
+::view-transition-new(site-wordmark) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Case visual — when navigating Works list → case detail, morph the
+   visual into the hero image to suggest continuity. */
+::view-transition-group(case-visual) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(case-visual),
+::view-transition-new(case-visual) {
+  animation: none;
+  /* Let only the group's box morph; contents stay put. */
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+    animation-name: none;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "palt" 1;
+    overscroll-behavior: none;
+    transition: background-color 0.4s var(--ease-out-expo),
+      color 0.4s var(--ease-out-expo);
+  }
+
+  ::selection {
+    background: var(--color-foreground);
+    color: var(--color-inverse);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-faint);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+}
+
+@layer utilities {
+  .container-main {
+    @apply mx-auto w-full max-w-[1440px] px-6 md:px-10 lg:px-16;
+  }
+
+  .text-display {
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    font-feature-settings: "ss01" 1, "cv11" 1;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .hairline {
+    @apply border-t border-subtle;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-muted;
+  }
+
+  /* Editorial — drop cap for long-form opening paragraph */
+  .editorial-dropcap::first-letter {
+    float: left;
+    font-family: var(--font-jp);
+    font-weight: 500;
+    font-size: 5.4em;
+    line-height: 0.86;
+    margin: 0.1em 0.14em 0 -0.04em;
+    color: var(--color-foreground);
+    font-feature-settings: "palt" 1;
+  }
+
+  @media (max-width: 640px) {
+    .editorial-dropcap::first-letter {
+      font-size: 4.2em;
+    }
+  }
+
+  /* Editorial — pull quote */
+  .editorial-pullquote {
+    @apply relative my-12 max-w-3xl border-l-2 border-foreground/80 pl-7 py-2 text-xl md:text-2xl lg:text-[1.6rem] font-medium leading-[1.55] tracking-tight text-foreground;
+  }
+
+  .editorial-pullquote::before {
+    content: "“";
+    position: absolute;
+    left: -0.15em;
+    top: -0.6em;
+    font-size: 4em;
+    line-height: 1;
+    color: var(--color-faint);
+    font-family: var(--font-sans);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .editorial-pullquote-attribution {
+    @apply mt-5 block font-mono text-[11px] uppercase tracking-[0.22em] text-muted;
+  }
+
+  /* ────────────────────────────────────────────────────────────
+   * Microinteractions
+   * Reusable hover/focus utilities. All respect prefers-reduced-motion.
+   * ──────────────────────────────────────────────────────────── */
+
+  /* Animated underline — sweeps in left-to-right on hover/focus.
+     Apply to text links inline (footer, dropdowns, body copy). */
+  .link-underline {
+    position: relative;
+    display: inline;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0% 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 480ms var(--ease-out-expo);
+    padding-bottom: 2px;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link-underline {
+      transition: none;
+      background-size: 100% 1px;
+    }
+  }
+
+  /* Arrow that nudges on hover, with a subtle rotate. Pair with `group`. */
+  .arrow-nudge {
+    display: inline-block;
+    transition:
+      transform 360ms var(--ease-out-expo),
+      opacity 200ms;
+    will-change: transform;
+  }
+  .group:hover .arrow-nudge,
+  .group:focus-visible .arrow-nudge {
+    transform: translateX(4px) rotate(-3deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrow-nudge,
+    .group:hover .arrow-nudge,
+    .group:focus-visible .arrow-nudge {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* Subtle image hover — gentle scale + warm overlay reveal. Pair with `group`. */
+  .image-zoom {
+    transition: transform 1400ms var(--ease-out-expo);
+    will-change: transform;
+  }
+  .group:hover .image-zoom {
+    transform: scale(1.04);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .image-zoom,
+    .group:hover .image-zoom {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* Theme transition — smooth color/background/border on theme flip.
+     Cheap (3 properties on commonly themed elements only). */
+  .theme-transition,
+  body,
+  header,
+  footer,
+  section,
+  article,
+  aside,
+  nav,
+  dialog,
+  [class*="bg-background"],
+  [class*="bg-subtle"],
+  [class*="bg-foreground"],
+  [class*="text-foreground"],
+  [class*="text-muted"],
+  [class*="text-faint"],
+  [class*="border-subtle"],
+  [class*="border-foreground"] {
+    transition-property: background-color, border-color, color;
+    transition-duration: 320ms;
+    transition-timing-function: var(--ease-out-expo);
+  }
+  /* Don't transition while the View Transition pseudo-element is animating —
+     it owns the cross-fade for theme toggles. Avoids double-animation. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    transition: none;
+  }
+  /* Avoid transitions on hover-driven utility classes that already
+     have their own transition (let those win). */
+  a,
+  button {
+    transition-property: color, background-color, border-color, opacity, transform;
+  }
+
+  /* Focus ring — universal, theme-aware. */
+  :where(a, button, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
 }

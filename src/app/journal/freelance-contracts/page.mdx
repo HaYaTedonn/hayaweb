@@ -1,0 +1,140 @@
+import { Container } from "@/components/ui/Container";
+import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+
+export const metadata = {
+  title: "業務委託と請負、僕の使い分け方",
+  description: "5年で見えてきた、月額契約と単発契約の見極めポイント。",
+};
+
+<Container className="pt-32 pb-32 md:pt-40 md:pb-48">
+
+<div className="grid gap-12 md:grid-cols-12 md:gap-16">
+
+<aside className="md:col-span-3 md:sticky md:top-32 md:self-start">
+
+<Link href="/journal" className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition-opacity hover:opacity-60">
+← All entries
+</Link>
+
+<div className="mt-12">
+  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+    2026.05.29
+  </p>
+  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+    6 min read
+  </p>
+  <div className="mt-6 flex flex-wrap gap-1.5">
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Business</span>
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Freelance</span>
+  </div>
+</div>
+
+</aside>
+
+<article className="md:col-span-9 max-w-3xl">
+
+<p className="eyebrow">[ Entry / 02 ]</p>
+
+# 業務委託と請負、<br />僕の使い分け方
+
+<p className="mt-12 text-xl md:text-2xl font-medium tracking-tight leading-snug text-foreground/85">
+  5年で見えてきた、月額契約と単発契約の見極めポイント。「どっちが得か」ではなく、「どっちが事業にとって正しいか」で選ぶ。
+</p>
+
+## ふたつの契約形態は、似て非なるもの
+
+業務委託（準委任）と請負は、法律上の責任範囲が違うのは当然として、**仕事の進め方そのものが違う**。これを最初に言語化しないと、見積もりも体制もズレる。
+
+僕の整理はこうだ。
+
+| 観点 | 業務委託（月額） | 請負（一括） |
+|---|---|---|
+| **責任** | 善管注意義務 | 完成責任 |
+| **スコープ** | 流動的、決めながら進む | 事前に固める、変更は追加見積 |
+| **時間軸** | 月単位の継続契約 | 納期で終了 |
+| **やり取り** | 週次同期 + 日常Slack | 節目同期 + 納品 |
+| **向くフェーズ** | 0→1、PMF前後、改善継続 | 仕様明確、スコープ確定済み |
+
+書いて並べると当たり前に見えるけれど、現場ではこれが混ざる。「請負っぽい契約だけど、要件が動く」あるいは「業務委託だけど納期がきっちりある」。こういう契約が、両者にとって辛い結果になる。
+
+## 業務委託に向いている案件
+
+僕が業務委託で受けるのは、こんなケース。
+
+- **要件がまだ言語化されていない** — 一緒に決めながら作る前提
+- **長期的に深く入りたい** — 1〜2人月では終わらない規模
+- **PM もやってほしい** と言われる — 進行責任を持つ
+- **クライアントの事業と連動して動く** — 受発注の関係を超える伴走
+
+このタイプは、最初の3ヶ月で「要件を一緒に固める」、4ヶ月目以降で「決まったものを高速で作る」のリズムになる。最初から請負契約だと、初期のヒアリングが「無償の善意」になってしまう。
+
+## 請負に向いている案件
+
+逆に、こういう案件は請負がフィットする。
+
+- **スコープが事前に明確** — 「この画面とこの画面を作る」が決まっている
+- **期限がビジネス的に動かない** — リリース日確定
+- **クライアント側のディレクションが強い** — 仕様変更を引き受ける窓口がある
+- **僕が再現性高くやれる領域** — リスク見積が立てやすい
+
+請負は、**見積もり時点で7割勝負が決まる**。スコープを正確に切り、リスクを織り込み、納期に余裕を持たせる。決まった後の実装は、ある意味で「答え合わせ」だ。
+
+## 使い分けの判断ポイント
+
+依頼が来たときに、僕が見ているのは次の3つ。
+
+1. **要件が固まっているか** — 固まっていれば請負候補、流動的なら業務委託
+2. **どのくらいの期間関わるか** — 3ヶ月以上なら業務委託、それ未満なら請負
+3. **誰が意思決定するか** — クライアント側に決裁者がいて即決できるなら請負、僕が一緒に意思決定するなら業務委託
+
+3つのうち2つ以上が「請負側」に振れたら請負、そうでなければ業務委託で提案する。
+
+## 単価の組み立て方
+
+業務委託の月額は、稼働可能時間 × 時間単価で出している。月160時間を上限の目安にして、案件の難易度・関わり方の深さで時間単価を変える。
+
+請負は、見積もり時点で「実装時間 + バッファ40% + 進行コスト」で組む。バッファは曖昧さに対する保険。曖昧であればあるほど、バッファは厚くする。
+
+どちらの場合も、「自分の時間あたりの最低単価」は事前に決めておく。これを下回るオファーは断る。
+
+## 失敗パターン
+
+過去の僕がやらかしたパターンも書いておく。
+
+- **請負で受けて、スコープがゆっくり広がっていく** — 「ついでにこれも」を断れない関係性で詰む
+- **業務委託で受けて、稼働実態と契約時間がズレる** — 月160時間契約で実態200時間になる
+- **見積もり時に「やればわかる」と思った領域で詰まる** — 知らない領域は必ずバッファを厚くする
+
+特に1つ目は典型的。請負の追加スコープは、必ず**書面で別見積もり**にする。口頭の「ついでに」を引き受けると、双方のメンタルに毒が回る。
+
+## クライアントへの伝え方
+
+引き合いをいただいた時、最初の打ち合わせで僕は次のように切り出すことが多い。
+
+> 「お話を伺った限りでは、最初の2ヶ月は業務委託で要件を一緒に固めて、決まったら請負で実装、という2フェーズが向いている気がします。どう思いますか？」
+
+このように、契約形態の提案そのものから入ると、クライアント側にとっても「ちゃんと考えてくれてる」感が出る。これが信頼の最初の積み上げになる。
+
+## 結局のところ
+
+業務委託も請負も道具で、案件に合わせて使い分けるもの。
+
+僕の[Services](/services)ページには、業務委託・請負・スポット相談の3つのメニューがあるけれど、これは「どれを選んでもらうか」ではなく、「どれが向いているか一緒に決めよう」というスタンスを示している。
+
+正しい契約形態は、正しい仕事の前提条件だ。
+
+---
+
+<div className="mt-20 flex flex-col gap-6 border-t border-subtle pt-12 md:flex-row md:items-center md:justify-between">
+  <p className="text-sm text-muted">
+    料金やプロセスの詳細は <Link href="/services" className="font-medium underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">/services</Link> に書きました。
+  </p>
+  <Button href="/contact">案件のご相談はこちら</Button>
+</div>
+
+</article>
+
+</div>
+
+</Container>

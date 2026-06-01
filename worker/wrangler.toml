@@ -1,0 +1,24 @@
+name = "hayaweb-contact"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+
+# ── Public, non-secret env. Secrets are set via:
+#    wrangler secret put RESEND_API_KEY
+# ────────────────────────────────────────────────────────────
+[vars]
+# NOTE: hayaweb.jp ドメイン未取得のため、暫定で Resend の onboarding ドメインを差出人に。
+# Resend の onboarding@resend.dev は、Resend に登録した自分宛 (h.suzuki.works77@gmail.com) にのみ送信可能。
+# Contact フォームは自分が唯一の受信者なので、これで充分動作する。
+# hayaweb.jp 取得後に "hayaweb Contact <contact@hayaweb.jp>" に書き換えて再 deploy。
+MAIL_FROM = "hayaweb Contact <onboarding@resend.dev>"
+MAIL_TO = "h.suzuki.works77@gmail.com"
+
+# ── KV namespace used for IP rate-limiting ──────────────────
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "64b8df00d9f0490695dc4c131a9ae823"
+
+# ── Custom route (optional). Uncomment after DNS is wired. ──
+# [[routes]]
+# pattern = "contact.hayaweb.jp/*"
+# zone_name = "hayaweb.jp"

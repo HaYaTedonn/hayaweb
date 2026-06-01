@@ -1,0 +1,240 @@
+import { Container } from "@/components/ui/Container";
+import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+
+export const metadata = {
+  title: "hayaweb.jp を、ゼロから組んだ話",
+  description: "Next.js 16 + Tailwind 4 + WebGL + Motion で、テンプレートを使わずに個人事業サイトを設計・実装した記録。",
+};
+
+<Container className="pt-32 pb-32 md:pt-40 md:pb-48">
+
+<div className="grid gap-12 md:grid-cols-12 md:gap-16">
+
+<aside className="md:col-span-3 md:sticky md:top-32 md:self-start">
+
+<Link href="/journal" className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition-opacity hover:opacity-60">
+← All entries
+</Link>
+
+<div className="mt-12">
+  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+    2026.05.29
+  </p>
+  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+    8 min read
+  </p>
+  <div className="mt-6 flex flex-wrap gap-1.5">
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Next.js</span>
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">WebGL</span>
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Architecture</span>
+  </div>
+</div>
+
+</aside>
+
+<article className="md:col-span-9 max-w-3xl">
+
+<p className="eyebrow">[ Entry / 01 ]</p>
+
+# hayaweb.jp を、<br />ゼロから組んだ話
+
+<p className="mt-12 text-xl md:text-2xl font-medium tracking-tight leading-snug text-foreground/85">
+  ノーコードでも、テンプレートでもなく、自分で全部書いた個人事業サイトの設計記録。なぜこの技術を選んだのか、何を捨てたのか。
+</p>
+
+## なぜ、自分で組んだのか
+
+個人事業の入口として hayaweb.jp を作るにあたり、最初に決めたのは「テンプレートを使わない」ことだった。
+
+理由は単純で、**サイト自体が私の仕事の見本**になるからだ。「要件定義から運用まで一人で立ち上げ切る」と書いておきながら、自分のサイトを誰かに頼っていたり、テンプレートを当てているだけだったりしたら、信用に値しない。
+
+逆に言えば、このサイト全体が、私が提供できる仕事の品質そのものになる。
+
+## 技術選定の前提
+
+最初に置いた3つの制約。
+
+1. **「最新を追う」が一番安いコストになる構成にする** — 5年後にレガシーと言われない選択。
+2. **動的に動かす必要が出たら、いつでも動的にできる** — 静的エクスポートと動的レンダリングを1コードベースで切替可能に。
+3. **ビジュアルで「あ」と言わせる仕掛けを、最低1つ仕込む** — エンジニアにもデザイナーにも刺さる何か。
+
+この3つから、フレームワーク・UI・アニメーションの選択が一意に絞れた。
+
+## フレームワーク: Next.js 16 + React 19
+
+選定の決め手は、**1コードベースで静的・動的の両方を切替えられる**こと。
+
+今回のサイトは、本ドメイン取得前に お名前.com の共用サーバーへ暫定設置する必要があった。共用サーバーは Node.js が動かないので静的エクスポート必須。一方で、本ドメイン (hayaweb.jp) 取得後は Vercel で Server Actions やフォーム送信を動かしたい。
+
+Next.js なら、環境変数 `STAGE` で次のような分岐ができる。
+
+```ts
+const isOnamae = process.env.STAGE === "onamae";
+
+const config: NextConfig = {
+  ...(isOnamae
+    ? {
+        output: "export",
+        basePath: "/hayaweb",
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        images: { formats: ["image/avif", "image/webp"] },
+      }),
+};
+```
+
+これで `npm run build` で動的版、`STAGE=onamae npm run build` で静的版が同じソースから出る。
+
+App Router を選んだのは、Server Components で初期データ取得を簡潔にしたかったから。今回は外部API連携が薄いが、将来 GitHub の最新コミットや RSS 取り込みを足す時に効いてくる。
+
+## スタイル: Tailwind v4
+
+v3 と v4 で何が変わったか、簡単に整理しておく。
+
+| 観点 | v3 | v4 |
+|---|---|---|
+| 設定 | `tailwind.config.js` | `globals.css` の `@theme` |
+| 変数 | JS オブジェクト | CSS Custom Properties |
+| ビルダー | PostCSS | Lightning CSS (Rust) |
+
+v4 の何が嬉しいかというと、**ダークモードのトークン切替が自然に書ける**。
+
+```css
+@theme {
+  --color-background: #fafaf9;
+  --color-foreground: #0a0a0a;
+}
+
+[data-theme="dark"] {
+  --color-background: #0a0a0a;
+  --color-foreground: #f5f4f0;
+}
+```
+
+トークンが CSS Variable なので、ランタイムで data 属性を切り替えれば全コンポーネントが追従する。`bg-background` と書くだけで両モードに対応する。
+
+## ヒーローの WebGL シェーダー
+
+「あ」と言わせる仕掛けは、**トップヒーローの抽象シェーダー**にした。
+
+要件は、
+
+- ホワイト基調と両立すること
+- ループしても飽きないこと
+- マウスに微妙に追従すること
+- ダークモードで自然に黒に切り替わること
+
+Three.js は重すぎる。OGL を選んだ。Three.js の 100KB に対して OGL は 10KB 程度。WebGL 1.0 抽象だけ薄く包んでくれて、シェーダーは生 GLSL で書ける。
+
+色は、Simplex Noise + fBm (fractal Brownian motion) を3レイヤー重ねて流体っぽい流れを作っている。Light/Dark の切替は、フラグメントシェーダーに `uniform float uDark` を渡して、各色を `mix(lightColor, darkColor, uDark)` で補間。
+
+```glsl
+vec3 cWarmHi = mix(lWarmHi, dWarmHi, uDark);
+vec3 cWarmLo = mix(lWarmLo, dWarmLo, uDark);
+// ...
+```
+
+`uDark` は React 側で `MutationObserver` で `data-theme` を監視し、毎フレーム滑らかに補間する。
+
+```ts
+let targetDark = isDark();
+let currentDark = targetDark;
+new MutationObserver(() => {
+  targetDark = isDark();
+}).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["data-theme"],
+});
+
+// in tick():
+currentDark += (targetDark - currentDark) * 0.06;
+program.uniforms.uDark.value = currentDark;
+```
+
+切替時にシェーダー側で 0→1 へリニアではなく**指数減衰で吸い寄せる**ことで、唐突感がなくなる。
+
+## アニメーション: Motion + Lenis + View Transitions
+
+アニメーションの基本は3層。
+
+1. **慣性スクロール** (Lenis) — マウスホイールの動きを物理的にぬるっとさせる。
+2. **要素のフェード/スライド** (Motion) — `whileInView` でビューポート到達時に滑り上がる。`useReducedMotion` で OS 設定を尊重。
+3. **ページ遷移** (View Transitions API + next-view-transitions) — Next.js のクライアント遷移時に画面全体をフェード。
+
+特に View Transitions は、Chrome 111+ で標準化された Web Platform API で、まだ大半のサイトが未対応。たった数行で「あ、ちゃんとしてる」が出る。
+
+```css
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+```
+
+これだけ。テーマ切替時も同じく `document.startViewTransition()` でクロスフェードさせている。
+
+## ⌘K コマンドパレット
+
+Linear や Vercel の OS とも呼べる存在になっているコマンドパレット。`cmdk` で実装した。
+
+ポイントは、
+
+- ⌘K グローバルショートカット
+- グループ表示 (Navigation / Theme / Contact)
+- Esc で閉じる
+- 検索フィルタ (cmdk 標準機能)
+- aria-label / role 完備
+
+これがあるだけで「キーボード駆動で使える」状態になる。マウスを離さずに全機能にアクセスできるサイトは、エンジニアにとって普通に「気持ちいい」。
+
+## 何を捨てたか
+
+実装の選定は、何を捨てるかの記録でもある。
+
+- **next-themes は使わなかった** — 自前 12 行のフックで足りた。
+- **shadcn/ui は使わなかった** — Container, Button だけ作ればよかった。逆にデザインシステムの一貫性が出た。
+- **GSAP は実は使っていない** — 入れたが、現状の演出範囲なら Motion で全部足りた。次のフェーズで残す。
+- **アイコンライブラリ (lucide-react 等) も入れなかった** — SVG はインラインで書いた。バンドルサイズが圧倒的に軽い。
+
+## 設計の指針
+
+最後に、サイト全体に通したルール。
+
+1. **Speed is design** — First paint まで体感ゼロ秒に近づける。
+2. **Motion with restraint** — 派手な演出ではなく、視線誘導のための最小限のアニメーション。
+3. **Typography first** — 装飾は最小、規律は最大。
+4. **Keyboard-first** — マウスを離さずに全機能にアクセスできる。
+5. **Documented decisions** — なぜこの実装を選んだかを書き残す。**この記事自体がその実践**。
+
+## 次にやること
+
+このサイトはまだ Stage 1 だ。次に控えているのは、
+
+- **Contact フォームの本送信** (Resend + reCAPTCHA v3)
+- **GitHub API 連携** で最新コミット表示
+- **MDX 記事の追加** — このフォーマットを横展開
+- **ケーススタディの実画面** — 守秘範囲を確認して差し替え
+
+サイトは作って終わりではなく、運用で磨いていく。それは仕事と同じ。
+
+---
+
+<div className="mt-20 flex flex-col gap-6 border-t border-subtle pt-12 md:flex-row md:items-center md:justify-between">
+  <p className="text-sm text-muted">
+    この記事の元になった技術選定の詳細は <Link href="/colophon" className="font-medium underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">/colophon</Link> にも書きました。
+  </p>
+  <Button href="/contact">案件のご相談はこちら</Button>
+</div>
+
+</article>
+
+</div>
+
+</Container>

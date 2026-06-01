@@ -1,0 +1,76 @@
+# hayaweb - お名前.com 共用サーバー設置用 .htaccess
+# Next.js 静的エクスポートで拡張子なしで出力されるファイルのMIMEタイプを明示
+
+<Files "icon">
+    ForceType image/png
+</Files>
+<Files "apple-icon">
+    ForceType image/png
+</Files>
+<Files "opengraph-image">
+    ForceType image/png
+</Files>
+<Files "manifest.webmanifest">
+    ForceType application/manifest+json
+</Files>
+
+AddType image/png .png
+AddType image/webp .webp
+AddType image/svg+xml .svg
+AddType font/woff2 .woff2
+AddType application/manifest+json .webmanifest
+AddType text/xml .xml
+
+# Service Worker は常に最新を取得（古いSWが居座らないように）
+<Files "sw.js">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+</Files>
+
+# HTML はキャッシュ無効化 — 更新を即座に反映
+<FilesMatch "\.(html|htm)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, must-revalidate"
+    </IfModule>
+</FilesMatch>
+
+# Sitemap / Robots も短期キャッシュ
+<FilesMatch "(sitemap\.xml|robots\.txt|feed\.xml)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "public, max-age=300"
+    </IfModule>
+</FilesMatch>
+
+# キャッシュ最適化（ハッシュ化された Next.js 静的アセットのみ長期キャッシュ）
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+    # CSS/JS のキャッシュは短めに（再アップロード時の更新反映優先）
+    ExpiresByType text/css "access plus 1 hour"
+    ExpiresByType application/javascript "access plus 1 hour"
+    ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Next.js のハッシュ化ファイル（/_next/static/）は immutable で長期OK
+<IfModule mod_headers.c>
+    <FilesMatch "^.+-[a-zA-Z0-9_~.-]{8,}\.(js|css|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# gzip 圧縮
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
+</IfModule>
+
+# 暫定URLのため検索エンジンを完全ブロック
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+# カスタム404ページ
+ErrorDocument 404 /hayaweb/404.html

@@ -1,0 +1,252 @@
+import { Container } from "@/components/ui/Container";
+import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+
+export const metadata = {
+  title: "ヒーローシェーダーを 300 行で書いた話",
+  description: "OGL + GLSL で組んだ流体ノイズシェーダーの設計。",
+};
+
+<Container className="pt-32 pb-32 md:pt-40 md:pb-48">
+
+<div className="grid gap-12 md:grid-cols-12 md:gap-16">
+
+<aside className="md:col-span-3 md:sticky md:top-32 md:self-start">
+
+<Link href="/journal" className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition-opacity hover:opacity-60">
+← All entries
+</Link>
+
+<div className="mt-12">
+  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+    2026.05.29
+  </p>
+  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+    10 min read
+  </p>
+  <div className="mt-6 flex flex-wrap gap-1.5">
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">WebGL</span>
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">GLSL</span>
+    <span className="rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Performance</span>
+  </div>
+</div>
+
+</aside>
+
+<article className="md:col-span-9 max-w-3xl">
+
+<p className="eyebrow">[ Entry / 03 ]</p>
+
+# ヒーローシェーダーを<br />300 行で書いた話
+
+<p className="mt-12 text-xl md:text-2xl font-medium tracking-tight leading-snug text-foreground/85">
+  hayaweb.jp のトップヒーローには、OGL + 生 GLSL で書いた流体ノイズシェーダーが流れている。重い画像でも動画でもなく、300 行のコードでどうやってこの「気持ちよさ」を出すか、設計の中身を全部書く。
+</p>
+
+## 制約から逆算する
+
+最初に置いた制約はこう。
+
+- **ホワイト基調と両立すること** — 白に色が「うっすら浮かぶ」感じが欲しい
+- **ループしても飽きないこと** — 動画ループは飽きるのでナシ
+- **マウスに微妙に追従すること** — 派手な追従ではなく気配
+- **ダークモードで自然に黒に切り替わること** — テーマと連動
+- **モバイルでも 60fps** — つまり軽い
+
+これを満たすなら、絵を貼るのではなく、**毎フレーム計算で生成する**しかない。WebGL のフラグメントシェーダーが最適解だった。
+
+## Three.js を使わなかった理由
+
+WebGL = Three.js と思いがちだけど、今回は使わなかった。
+
+Three.js は 3D シーン構築のためのフレームワークで、シーングラフ、ライト、マテリアル、ローダー、コントロールが揃っている。バンドルサイズはおよそ 600KB。今回必要なのは「画面いっぱいに四角を1枚描いてそこにシェーダーをかける」だけ。明らかにオーバーキル。
+
+選んだのは **OGL**。WebGL 1.0 の薄いラッパーで、最小バンドル 10KB 程度。Triangle ジオメトリ、Program、Mesh、Renderer だけあれば全画面シェーダーは描ける。
+
+```ts
+import { Renderer, Program, Mesh, Triangle } from "ogl";
+
+const renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 2), alpha: false });
+const gl = renderer.gl;
+container.appendChild(gl.canvas);
+
+const geometry = new Triangle(gl);
+const program = new Program(gl, { vertex, fragment, uniforms: { /* ... */ } });
+const mesh = new Mesh(gl, { geometry, program });
+```
+
+これだけ。あとはフラグメントシェーダー次第。
+
+## Triangle ジオメトリのトリック
+
+「画面全体を覆う四角形」を描くのに、頂点 4 個の Quad ではなく**頂点 3 個の Triangle**を使う。
+
+Quad は 2 つの三角形で構成するので 6 頂点 (またはインデックス共有で 4 頂点)。一方、画面より大きい単一の三角形で覆ってクリッピングさせる方が、GPU の負荷が低い。これは Three.js の `FullScreenQuad` も内部で同じことをやっている。
+
+OGL の `Triangle` ヘルパーが、ちょうどこれを実装してくれる。
+
+## fBm + Simplex Noise で流体感を作る
+
+「流体っぽい流れ」の正体は、**fBm (fractional Brownian motion)** だ。複数の周波数のノイズを重ねて、自然界のテクスチャ感を出す手法。雲、水面、地形、すべて fBm で表現できる。
+
+ベースとなるノイズは **Simplex Noise** を使った。Perlin Noise の改良版で、軸方向のアーティファクトが出ない。`snoise` 関数は Ashima Arts の実装が事実上の標準なので、それをそのまま使う。
+
+```glsl
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    v += a * snoise(p);
+    p *= 2.02;  // 2.0 ぴったりだとモアレが出るので少しズラす
+    a *= 0.5;
+  }
+  return v;
+}
+```
+
+オクターブ数は 5。これ以上増やしてもモバイルでは見えない高周波が増えるだけ。`a *= 0.5` で振幅を半減させていくのが古典的な fBm。
+
+ポイントは `p *= 2.02`。理論的には `2.0` でいいが、ピクセル境界とノイズのリピート境界が一致してモアレ縞が出る。`2.02` のような無理数に近い値を使うと干渉を避けられる。
+
+## 流れを作る: 3 レイヤー合成
+
+`fbm` 1 つだけだと「ノイズ」にしか見えない。**3 レイヤー合成**で「流れている」感じを出す。
+
+```glsl
+float t = uTime * 0.04;
+vec2 m = (uMouse - 0.5) * 0.08;
+vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) + m;
+
+float n1 = fbm(p * 1.4 + vec2(t, t * 0.7));
+float n2 = fbm(p * 2.6 - vec2(t * 0.5, t * 0.9));
+float n3 = fbm(p * 0.7 + vec2(-t * 0.3, t * 0.4));
+
+float flow = n1 * 0.5 + n2 * 0.3 + n3 * 0.2;
+```
+
+それぞれ周波数（`p` の倍率）と移動速度（`t` の倍率）を変えている。低周波が「大きなうねり」、高周波が「細かい揺らぎ」を担当。3 つを違う方向に動かすことで、繰り返し感が消える。
+
+`uMouse` の影響を `0.08` 倍にしているのは、追従を「気配」レベルに抑えるため。これ以上強くすると「追いかけてくる」感が出てしつこい。
+
+## 配色設計: 4 色をブレンド
+
+色は 4 色のパレットを noise で混ぜる。
+
+```glsl
+vec3 cWarmHi = vec3(0.985, 0.978, 0.968);
+vec3 cWarmLo = vec3(0.945, 0.928, 0.895);
+vec3 cCoolHi = vec3(0.918, 0.928, 0.948);
+vec3 cCoolLo = vec3(0.870, 0.860, 0.845);
+
+vec3 c1 = mix(cWarmHi, cWarmLo, flow);
+vec3 c2 = mix(cCoolHi, cCoolLo, n3 * 0.5 + 0.5);
+vec3 color = mix(c1, c2, n2 * 0.45 + 0.25);
+```
+
+ホワイト基調を保つために、明度差を抑えて彩度も低く。Warm 2 色と Cool 2 色を混ぜることで、画面の中で「光が当たっているところ」と「影」の対比ができる。
+
+## ダークモード対応: uniform で補間
+
+ダークモードへの切り替えは、**色そのものを uniform で補間**する。
+
+```glsl
+uniform float uDark;
+
+vec3 dWarmHi = vec3(0.078, 0.072, 0.064);
+vec3 dWarmLo = vec3(0.118, 0.105, 0.090);
+// ...
+
+vec3 cWarmHi = mix(lWarmHi, dWarmHi, uDark);
+vec3 cWarmLo = mix(lWarmLo, dWarmLo, uDark);
+// ...
+```
+
+React 側では `MutationObserver` で `data-theme` を監視して、毎フレームの tick で滑らかに lerp する。
+
+```ts
+let targetDark = isDark();
+let currentDark = targetDark;
+new MutationObserver(() => { targetDark = isDark(); })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// in tick():
+currentDark += (targetDark - currentDark) * 0.06;
+program.uniforms.uDark.value = currentDark;
+```
+
+`0.06` は指数減衰のレート。テーマ切り替えで色が「ぱっ」と変わるのではなく、「すっ」と移行する。これだけで体感品質が上がる。
+
+## グレイン: バンディング対策
+
+実装の最後に、わずかなフィルムグレインを足す。
+
+```glsl
+float grain = fract(sin(dot(uv * uResolution, vec2(12.9898, 78.233))) * 43758.5453);
+color -= (grain - 0.5) * 0.018;
+```
+
+これは見た目の問題というより、**色バンディング対策**だ。8bit 表示だと明度の階調が荒く、グラデーションが帯状に見える。微細なノイズを足すことで、ディザリング効果でバンドが見えなくなる。
+
+`0.018` のグレイン強度は、目で見えないギリギリのライン。これ以上強いと「ザラついて」見える。
+
+## 軽量化: 描画停止戦略
+
+毎フレーム計算するシェーダーは、画面外でも動かしておくとバッテリーを食う。Intersection Observer でビューポート外を検知して、その間は `requestAnimationFrame` をスキップする。
+
+```ts
+let isVisible = true;
+const observer = new IntersectionObserver(
+  (entries) => { for (const e of entries) isVisible = e.isIntersecting; },
+  { threshold: 0 }
+);
+observer.observe(container);
+
+const tick = () => {
+  rafId = requestAnimationFrame(tick);
+  if (!isVisible) return;
+  // ... render
+};
+```
+
+ヒーローは最上部にあるので、スクロールしてピラーズ以降に入ったら即座に描画停止。CPU/GPU 負荷ゼロ。
+
+## reduced-motion 対応
+
+`prefers-reduced-motion: reduce` のユーザーに対しては、時間進行を止める。
+
+```ts
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+program.uniforms.uReduceMotion.value = prefersReducedMotion ? 0 : 1;
+```
+
+シェーダー側で `float t = mix(0.0, uTime * 0.04, uReduceMotion);` とすれば、`uReduceMotion = 0` のときは時間が止まる。色はそのまま、ノイズパターンは固まる。動かなくなるだけで、絵としては成立する。
+
+## まとめ
+
+300 行（コメント・空行込み）のシェーダーで、
+
+- ホワイト基調 + ダーク両対応
+- マウスに微妙に追従
+- 飽きない流れ
+- モバイル 60fps
+- 画面外で停止
+- reduced-motion 対応
+
+これだけ盛り込める。重い画像も動画もいらない。
+
+WebGL は「3D を書くもの」と思われがちだが、**2D の絵を毎フレーム計算で出す**用途でこそ真価を発揮する。動画より軽く、画像より動き、レスポンシブで、テーマに反応する。トップヒーローでこれを使わない手はない。
+
+---
+
+<div className="mt-20 flex flex-col gap-6 border-t border-subtle pt-12 md:flex-row md:items-center md:justify-between">
+  <p className="text-sm text-muted">
+    <Link href="/playground" className="font-medium underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground">/playground</Link> でシェーダーのパラメータを直接いじって遊べます。
+  </p>
+  <Button href="/contact">案件のご相談はこちら</Button>
+</div>
+
+</article>
+
+</div>
+
+</Container>
