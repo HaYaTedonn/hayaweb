@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Webシステム / 建設業務DX / Excel・VBA / iPadアプリ / Web制作 / AI活用 — 6つの提供領域と、業務委託・請負・スポット相談の3つの関わり方。",
+    "業務Webシステム / 現場のデジタル化 / Excel・VBA / iPadアプリ / Web制作 / AI活用。業種も規模も問いません。6つの領域と、業務委託・請負・スポット相談の3つの関わり方。小さな依頼ほど歓迎です。",
   alternates: {
     canonical: `${siteUrl}/services`,
     languages: {

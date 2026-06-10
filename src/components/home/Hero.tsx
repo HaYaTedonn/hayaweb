@@ -1,14 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Parallax } from "@/components/animations/Parallax";
-import { Reveal } from "@/components/animations/Reveal";
-import { RevealLines } from "@/components/animations/RevealLines";
 import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
 import { Container } from "@/components/ui/Container";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { HeroShader } from "@/components/webgl/HeroShader";
 import { useLocale } from "@/lib/i18n";
 
+// The WebGL field (ogl) is purely decorative and never the LCP element, so it
+// is split out of the critical bundle and never server-rendered — keeps `ogl`
+// off the initial download path. It also self-defers init until idle.
+const HeroShader = dynamic(
+  () => import("@/components/webgl/HeroShader").then((m) => m.HeroShader),
+  { ssr: false },
+);
+
+// The hero entrance runs entirely via CSS keyframes (line-rise / reveal-up in
+// globals.css), so it paints at first paint with no JS gating — visible even
+// before hydration / on slow networks. motion-safe: respects reduced-motion.
 export function Hero() {
   const { t, mounted } = useLocale();
   // SSR fallback to JA
@@ -17,12 +26,12 @@ export function Hero() {
     : {
         hero: {
           eyebrow: "/ hayaweb — 鈴木 颯 / Hayate Suzuki",
-          line1: "一人で、",
-          line2: "立ち上げ切る。",
-          sub: "要件定義から運用まで。 ゲーム / Web / 組込、5年の経験で、 事業の立ち上げを最短距離で形にします。",
-          en1: "Build it solo.",
-          en2: "Ship it fast.",
-          cta: "案件のご相談はこちら",
+          line1: "どんな業種でも、",
+          line2: "小さな困りごとから。",
+          sub: "紙やExcelの手作業、ちょっとした自動化、Webサイトや業務アプリまで。業種も会社の規模も問いません。「こんなこと頼んでいいのかな」と迷うくらいの小さなことから、どうぞ気軽にご相談ください。",
+          en1: "Web・アプリ・Excel・AI",
+          en2: "業種も規模も、問いません。",
+          cta: "まずは気軽に相談する",
           scroll: "Scroll",
         },
       };
@@ -38,23 +47,20 @@ export function Hero() {
         </div>
 
         <Parallax y={-90} opacityEnd={0.35} className="-ml-1">
-          <h1 className="text-display font-medium">
-            <RevealLines
-              key={`${tt.hero.line1}-${tt.hero.line2}`}
-              lines={[
-                <span key="l1" className="block text-[clamp(3.25rem,11.5vw,10.5rem)]">
-                  {tt.hero.line1}
-                </span>,
-                <span key="l2" className="block text-[clamp(3.25rem,11.5vw,10.5rem)]">
-                  {tt.hero.line2}
-                </span>,
-              ]}
-              baseDelay={0.15}
-              stagger={0.16}
-            />
+          <h1 className="text-display text-cjk-wrap font-medium">
+            <span key={tt.hero.line1} className="block overflow-hidden">
+              <span className="block text-[clamp(2rem,8.5vw,8.2rem)] motion-safe:animate-[line-rise_0.85s_var(--ease-out-expo)_0.08s_both]">
+                {tt.hero.line1}
+              </span>
+            </span>
+            <span key={tt.hero.line2} className="block overflow-hidden">
+              <span className="block text-[clamp(2rem,8.5vw,8.2rem)] motion-safe:animate-[line-rise_0.85s_var(--ease-out-expo)_0.2s_both]">
+                {tt.hero.line2}
+              </span>
+            </span>
           </h1>
 
-          <Reveal delay={0.55} y={20} className="mt-10">
+          <div className="mt-10 motion-safe:animate-[reveal-up_0.7s_var(--ease-out-expo)_0.3s_both]">
             <div className="grid gap-6 md:grid-cols-12">
               <p className="md:col-span-7 max-w-xl text-balance text-base md:text-lg leading-relaxed text-foreground/85">
                 {tt.hero.sub}
@@ -65,15 +71,15 @@ export function Hero() {
                 {tt.hero.en2}
               </p>
             </div>
-          </Reveal>
+          </div>
         </Parallax>
 
-        <Reveal delay={0.75} y={16}>
+        <div className="motion-safe:animate-[reveal-up_0.7s_var(--ease-out-expo)_0.45s_both]">
           <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-end">
             <MagneticButton href="/contact">{tt.hero.cta}</MagneticButton>
             <ScrollHint label={tt.hero.scroll} />
           </div>
-        </Reveal>
+        </div>
       </Container>
     </section>
   );

@@ -35,7 +35,9 @@ export function Header() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 pointer-events-none transition-all duration-500 ease-[var(--ease-out-expo)]",
-        scrolled ? "backdrop-blur-md bg-background/70 border-b border-subtle/60" : "bg-transparent",
+        scrolled
+          ? "glass-strong [border-left:0] [border-right:0] [border-top:0]"
+          : "bg-transparent border-b border-transparent",
       )}
     >
       <Container

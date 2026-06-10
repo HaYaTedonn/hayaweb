@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Noto_Sans_JP } from "next/font/google";
 import { ViewTransitions } from "next-view-transitions";
-import { CommandPalette } from "@/components/layout/CommandPalette";
-import { Cursor } from "@/components/layout/Cursor";
+import { DeferredChrome } from "@/components/layout/DeferredChrome";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/layout/JsonLd";
@@ -14,28 +13,41 @@ import { ThemeScript } from "@/components/layout/ThemeScript";
 import { indexable, siteUrl } from "@/lib/site";
 import "./globals.css";
 
+// Fonts are NOT preloaded: preloading the (latin) woff2 files puts ~110KB on
+// the critical path where they contend with the render-blocking CSS for the
+// first round-trips, pushing FCP/LCP out badly on slow links. With
+// display:swap the text paints immediately in a metric-matched system
+// fallback and swaps in the webfont when it arrives — far better first paint.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
+  fallback: ["system-ui", "-apple-system", "sans-serif"],
+  adjustFontFallback: true,
 });
 
 const notoSansJp = Noto_Sans_JP({
   variable: "--font-noto-sans-jp",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
+  weight: ["400", "500", "700"],
   display: "swap",
+  preload: false,
+  fallback: ["system-ui", "sans-serif"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
+  adjustFontFallback: true,
 });
 
 const siteName = "hayaweb";
 const description =
-  "現場業務に強い、フルスタックエンジニア。 鈴木 颯 / Hayate Suzuki。 建設業の紙・Excel・PDF業務を、Webシステム / iPadアプリ / Excel自動化 / AI活用で効率化します。";
+  "業種を問わず、会社の困りごとを解決するフルスタックエンジニア。 鈴木 颯 / Hayate Suzuki。 Webサイト・業務アプリ・Excelの自動化・AIの活用まで、どんなに小さなことからでも、ひとりで形にします。";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -51,12 +63,16 @@ export const metadata: Metadata = {
     "hayaweb",
     "鈴木 颯",
     "Hayate Suzuki",
-    "建設業 DX",
-    "建設業務 システム化",
+    "業務効率化",
+    "業務システム 開発",
+    "小規模 開発 依頼",
+    "Webサイト制作",
+    "業務アプリ開発",
     "業務改善",
     "業務委託",
     "請負",
-    "フリーランス",
+    "スポット相談",
+    "フリーランス エンジニア",
     "フルスタックエンジニア",
     "Next.js",
     "React",
@@ -99,9 +115,7 @@ export const metadata: Metadata = {
       "x-default": siteUrl,
     },
     types: {
-      "application/rss+xml": [
-        { url: "/feed.xml", title: "hayaweb — Journal RSS" },
-      ],
+      "application/rss+xml": [{ url: "/feed.xml", title: "hayaweb — Journal RSS" }],
     },
   },
   robots: indexable
@@ -138,9 +152,7 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <ViewTransitions>
       <html
@@ -156,9 +168,8 @@ export default function RootLayout({
           <SkipLink />
           <JsonLd />
           <SmoothScroll />
-          <Cursor />
           <Header />
-          <CommandPalette />
+          <DeferredChrome />
           <ServiceWorkerRegister />
           <main id="main" className="flex-1">
             <LangBanner />

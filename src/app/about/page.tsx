@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "鈴木 颯 / Hayate Suzuki — 建設業務に強いフルスタックエンジニア。Webシステム・iPadアプリ・Excel自動化・AI活用を横断し、現場で本当に使える仕組みを一人で形にします。",
+    "鈴木 颯 / Hayate Suzuki — 業種を問わず、会社の困りごとを解決するフルスタックエンジニア。Webサイト・業務アプリ・Excel自動化・AI活用まで、どんなに小さなことからでも、ひとりで形にします。",
   alternates: {
     canonical: `${siteUrl}/about`,
     languages: {

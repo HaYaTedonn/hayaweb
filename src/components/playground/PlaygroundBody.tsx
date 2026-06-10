@@ -51,14 +51,20 @@ function Playground() {
 
 const params = {
   ja: [
-    { name: "Octaves", desc: "fBm の重ね回数。多いほど細かい揺らぎが乗る。重ねすぎるとモバイル GPU が苦しくなる。" },
+    {
+      name: "Octaves",
+      desc: "fBm の重ね回数。多いほど細かい揺らぎが乗る。重ねすぎるとモバイル GPU が苦しくなる。",
+    },
     { name: "Frequency", desc: "ベースとなる周波数。低いと大きなうねり、高いと細かい模様。" },
     { name: "Speed", desc: "時間進行の倍率。0 にすると完全停止（reduced-motion 相当）。" },
     { name: "Hue", desc: "HSL 色相環の位置 (0〜1)。0 が赤、0.33 が緑、0.66 が青あたり。" },
     { name: "Contrast", desc: "ノイズ値を 0.5 を中心にスケール。明暗の差を強める。" },
   ],
   en: [
-    { name: "Octaves", desc: "Number of fBm layers. More layers add finer detail. Too many starves the mobile GPU." },
+    {
+      name: "Octaves",
+      desc: "Number of fBm layers. More layers add finer detail. Too many starves the mobile GPU.",
+    },
     { name: "Frequency", desc: "Base frequency. Lower = big swells. Higher = fine patterns." },
     { name: "Speed", desc: "Time multiplier. 0 freezes the field (matches reduced-motion)." },
     { name: "Hue", desc: "HSL hue (0–1). 0 = red, 0.33 = green, 0.66 = blue." },
@@ -95,9 +101,7 @@ function Explanation() {
                 <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-faint tabular-nums">
                   / {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="text-lg md:text-xl font-medium tracking-tight">
-                  {p.name}
-                </span>
+                <span className="text-lg md:text-xl font-medium tracking-tight">{p.name}</span>
               </div>
               <p className="md:col-span-9 text-base md:text-[17px] leading-[1.9] text-foreground/85">
                 {p.desc}
@@ -161,7 +165,7 @@ function Cta() {
               {locale === "en" ? "Read the article (JP)" : "記事を読む"}
             </Button>
             <Button href="/contact" variant="minimal">
-              {locale === "en" ? "Inquiry" : "案件のご相談"}
+              {locale === "en" ? "Start a conversation" : "まずは気軽にご相談"}
             </Button>
           </div>
         </Reveal>

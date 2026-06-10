@@ -45,7 +45,7 @@ const sections = [
       "Practical caching strategies for React Server Components",
       "Whether to fully adopt Cache Components (Next.js 16+)",
       "Cross-document use of the View Transitions API",
-      "Putting construction-industry workflows into words (consolidating project know-how)",
+      "Putting workflows from many industries into words (consolidating project know-how)",
     ],
   },
   {

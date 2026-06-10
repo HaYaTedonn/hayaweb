@@ -7,8 +7,9 @@ const fallback = {
   contact: {
     eyebrow: "[ 04 / Contact ]",
     title: "Contact",
-    sub: "案件のご相談、技術的な壁打ち、お見積もりのご依頼など、お気軽にお寄せください。内容を拝見した上で、平日2営業日以内に初動の返信をいたします。",
+    sub: "ご相談、見積りのご依頼、ちょっとした技術の壁打ちまで。「こんなこと聞いていいのかな」という内容でも大丈夫です。拝見したうえで、平日2営業日以内に最初のお返事をします。",
     replyWithin: "Reply within 2 biz days",
+    tellMe: "つくりたいもの、\n聞かせてください。",
   },
 };
 
@@ -30,10 +31,8 @@ export function ContactHero() {
           <p className="md:col-span-7 max-w-2xl text-balance text-base md:text-lg leading-relaxed text-foreground/85">
             {tt.contact.sub}
           </p>
-          <p className="md:col-span-4 md:col-start-9 font-mono text-[11px] uppercase tracking-[0.22em] text-faint md:self-end">
-            Tell me what you&rsquo;re
-            <br />
-            trying to build.
+          <p className="md:col-span-4 md:col-start-9 whitespace-pre-line font-mono text-[11px] uppercase tracking-[0.22em] text-faint md:self-end">
+            {tt.contact.tellMe}
           </p>
         </div>
       </Container>

@@ -10,28 +10,29 @@ const fallback = {
   visitor: {
     eyebrow: "[ → / Start here ]",
     title: "初めての方は、ここから。",
+    sideNote: "目的に近いところから、\nどうぞ。",
     segments: [
       {
         no: "01",
-        tag: "FOR CLIENTS",
-        title: "仕事を依頼したい方",
-        desc: "提供サービス、料金レンジ、契約形態の使い分けをまとめています。まずは相談だけでも歓迎です。",
+        tag: "依頼を考えている方",
+        title: "何か頼みたい方",
+        desc: "業種も規模も問いません。Excelのちょっとした自動化から、Webサイト、業務アプリまで。小さな相談ほど歓迎です。",
         cta1: { label: "Services を見る", href: "/services" },
         cta2: { label: "ご相談", href: "/contact" },
       },
       {
         no: "02",
-        tag: "FOR DECISION MAKERS",
+        tag: "人柄を知りたい方",
         title: "私のことを知りたい方",
-        desc: "経歴、価値観、実際に手がけた案件のケーススタディ。判断材料はここに集めています。",
+        desc: "どんな人間が、どんな考えで仕事をしているのか。経歴や手がけてきた仕事の一例を、ここにまとめています。",
         cta1: { label: "About を読む", href: "/about" },
         cta2: { label: "Works", href: "/works" },
       },
       {
         no: "03",
-        tag: "FOR ENGINEERS",
+        tag: "技術が気になる方",
         title: "技術に興味がある方",
-        desc: "技術記事、シェーダー実験、このサイトの作り方など、エンジニア向けのコンテンツがあります。",
+        desc: "技術記事、シェーダーの実験、このサイトの作り方など、つくる側の話を置いています。",
         cta1: { label: "Journal", href: "/journal" },
         cta2: { label: "Playground", href: "/playground" },
       },
@@ -55,9 +56,8 @@ export function VisitorGuide() {
                 <Phrases text={tt.visitor.title} />
               </h2>
             </div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-faint md:max-w-xs md:text-right">
-              Pick a path —<br />
-              we'll guide you from there.
+            <p className="whitespace-pre-line font-mono text-[11px] uppercase tracking-[0.22em] text-faint md:max-w-xs md:text-right">
+              {tt.visitor.sideNote}
             </p>
           </div>
         </Reveal>
@@ -69,7 +69,7 @@ export function VisitorGuide() {
               key={s.no}
               delay={i * 0.1}
               y={28}
-              className="flex flex-col bg-background p-8 md:p-10"
+              className="glass-sheen relative flex flex-col bg-background p-8 transition-colors duration-500 ease-[var(--ease-out-expo)] hover:bg-subtle/40 md:p-10"
             >
               <div className="flex items-center justify-between">
                 <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-faint">

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
+import { useEffect, useRef } from "react";
 
 /**
  * Hero shader — domain-warped fBm with mouse-velocity smear,
@@ -220,156 +220,208 @@ export function HeroShader() {
     const container = containerRef.current;
     if (!container) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Slightly lower DPR cap than before — 1.5 strikes the sweet spot
-    // between sharpness and a comfortable 60fps on iPhone 14 / M1 air.
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // The shader (4–5 octave domain-warped fBm) is the heaviest thing on the
+    // page. Defer its whole setup until the browser is idle so it never
+    // competes with the hero headline for first paint / LCP. Everything below
+    // runs inside init(); the effect's own cleanup tears down whichever stage
+    // we reached.
+    let cancelled = false;
+    let teardown: (() => void) | null = null;
 
-    // Heuristic: small viewports + retina implies mobile — dial back.
-    const isMobile = window.matchMedia("(max-width: 768px)").matches;
-    const quality = isMobile ? 0.6 : 1.0;
+    const init = () => {
+      if (cancelled || !container) return;
 
-    const renderer = new Renderer({
-      dpr,
-      alpha: false,
-      antialias: false,
-      premultipliedAlpha: false,
-    });
-    const gl = renderer.gl;
-    container.appendChild(gl.canvas);
+      // Heuristic: small viewports imply mobile — dial back resolution + rate.
+      const isMobile = window.matchMedia("(max-width: 768px)").matches;
+      // Lower DPR on mobile: fragment cost scales with pixel count, and the
+      // field is soft enough that 1.25× reads as crisp.
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+      const quality = isMobile ? 0.6 : 1.0;
+      // Cap mobile to ~36fps — the motion is slow, so the extra frames are
+      // imperceptible but roughly halve GPU + compositor work (battery, INP).
+      const minFrameMs = isMobile ? 1000 / 36 : 0;
 
-    const isDark = () =>
-      document.documentElement.dataset.theme === "dark" ? 1 : 0;
+      const renderer = new Renderer({
+        dpr,
+        alpha: false,
+        antialias: false,
+        premultipliedAlpha: false,
+      });
+      const gl = renderer.gl;
+      container.appendChild(gl.canvas);
+      // Fade the canvas up once its first frame is on screen — avoids a hard
+      // pop and any flash before the deferred init runs.
+      gl.canvas.style.opacity = "0";
+      gl.canvas.style.transition = "opacity 900ms cubic-bezier(0.22,1,0.36,1)";
 
-    const setSize = () => {
-      const rect = container.getBoundingClientRect();
-      renderer.setSize(rect.width, rect.height);
-    };
-    setSize();
-    window.addEventListener("resize", setSize);
+      const isDark = () => (document.documentElement.dataset.theme === "dark" ? 1 : 0);
 
-    const geometry = new Triangle(gl);
-    const program = new Program(gl, {
-      vertex,
-      fragment,
-      uniforms: {
-        uTime: { value: 0 },
-        uResolution: { value: [gl.canvas.width, gl.canvas.height] },
-        uMouse: { value: [0.5, 0.5] },
-        uMouseVel: { value: [0, 0] },
-        uMotion: { value: prefersReducedMotion ? 0 : 1 },
-        uDark: { value: isDark() },
-        uHover: { value: 0 },
-        uQuality: { value: quality },
-      },
-    });
+      const setSize = () => {
+        const rect = container.getBoundingClientRect();
+        renderer.setSize(rect.width, rect.height);
+      };
+      setSize();
+      window.addEventListener("resize", setSize);
 
-    let targetDark = isDark();
-    let currentDark = targetDark;
-    const themeObserver = new MutationObserver(() => {
-      targetDark = isDark();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    const mesh = new Mesh(gl, { geometry, program });
+      const geometry = new Triangle(gl);
+      const program = new Program(gl, {
+        vertex,
+        fragment,
+        uniforms: {
+          uTime: { value: 0 },
+          uResolution: { value: [gl.canvas.width, gl.canvas.height] },
+          uMouse: { value: [0.5, 0.5] },
+          uMouseVel: { value: [0, 0] },
+          uMotion: { value: prefersReducedMotion ? 0 : 1 },
+          uDark: { value: isDark() },
+          uHover: { value: 0 },
+          uQuality: { value: quality },
+        },
+      });
 
-    // Pointer state: target, smoothed, previous-smoothed for velocity.
-    const target = { x: 0.5, y: 0.5 };
-    const smooth = { x: 0.5, y: 0.5 };
-    const prevSmooth = { x: 0.5, y: 0.5 };
-    const vel = { x: 0, y: 0 };
-    let targetHover = 0;
-    let currentHover = 0;
-    let lastInputAt = 0;
+      let targetDark = isDark();
+      let currentDark = targetDark;
+      const themeObserver = new MutationObserver(() => {
+        targetDark = isDark();
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+      const mesh = new Mesh(gl, { geometry, program });
 
-    const updateTarget = (clientX: number, clientY: number) => {
-      const rect = container.getBoundingClientRect();
-      target.x = (clientX - rect.left) / rect.width;
-      target.y = 1 - (clientY - rect.top) / rect.height;
-      targetHover = 1;
-      lastInputAt = performance.now();
-    };
+      // Pointer state: target, smoothed, previous-smoothed for velocity.
+      const target = { x: 0.5, y: 0.5 };
+      const smooth = { x: 0.5, y: 0.5 };
+      const prevSmooth = { x: 0.5, y: 0.5 };
+      const vel = { x: 0, y: 0 };
+      let targetHover = 0;
+      let currentHover = 0;
+      let lastInputAt = 0;
 
-    const onPointerMove = (e: PointerEvent) => {
-      updateTarget(e.clientX, e.clientY);
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 0) return;
-      const t = e.touches[0];
-      updateTarget(t.clientX, t.clientY);
-    };
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
+      const updateTarget = (clientX: number, clientY: number) => {
+        const rect = container.getBoundingClientRect();
+        target.x = (clientX - rect.left) / rect.width;
+        target.y = 1 - (clientY - rect.top) / rect.height;
+        targetHover = 1;
+        lastInputAt = performance.now();
+      };
 
-    let rafId = 0;
-    const start = performance.now();
-    let isVisible = true;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          isVisible = entry.isIntersecting;
+      const onPointerMove = (e: PointerEvent) => {
+        updateTarget(e.clientX, e.clientY);
+      };
+      const onTouchMove = (e: TouchEvent) => {
+        if (e.touches.length === 0) return;
+        const t = e.touches[0];
+        updateTarget(t.clientX, t.clientY);
+      };
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+
+      let rafId = 0;
+      const start = performance.now();
+      let isVisible = true;
+      // Pause entirely when the hero scrolls off OR the tab is backgrounded.
+      let pageVisible = !document.hidden;
+      let lastFrame = 0;
+      let firstFramePainted = false;
+      const onVisibility = () => {
+        pageVisible = !document.hidden;
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isVisible = entry.isIntersecting;
+          }
+        },
+        { threshold: 0 },
+      );
+      observer.observe(container);
+
+      const tick = () => {
+        rafId = requestAnimationFrame(tick);
+        if (!isVisible || !pageVisible) return;
+
+        const now = performance.now();
+        // Frame-rate cap (mobile). Skip the frame but keep the loop alive.
+        if (minFrameMs && now - lastFrame < minFrameMs) return;
+        lastFrame = now;
+        const elapsed = (now - start) / 1000;
+
+        // Smooth cursor + derive velocity (signed, in normalized units).
+        prevSmooth.x = smooth.x;
+        prevSmooth.y = smooth.y;
+        smooth.x += (target.x - smooth.x) * 0.07;
+        smooth.y += (target.y - smooth.y) * 0.07;
+        // Damped velocity — only carries recent motion energy.
+        vel.x = vel.x * 0.85 + (smooth.x - prevSmooth.x) * 0.55;
+        vel.y = vel.y * 0.85 + (smooth.y - prevSmooth.y) * 0.55;
+
+        // Decay hover after 1.6s of no input — feels like the field "settles".
+        if (now - lastInputAt > 1600) targetHover = 0;
+        currentHover += (targetHover - currentHover) * 0.05;
+
+        currentDark += (targetDark - currentDark) * 0.06;
+
+        program.uniforms.uTime.value = elapsed;
+        program.uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height];
+        program.uniforms.uMouse.value = [smooth.x, smooth.y];
+        program.uniforms.uMouseVel.value = [vel.x, vel.y];
+        program.uniforms.uDark.value = currentDark;
+        program.uniforms.uHover.value = currentHover;
+
+        renderer.render({ scene: mesh });
+
+        if (!firstFramePainted) {
+          firstFramePainted = true;
+          gl.canvas.style.opacity = "1";
         }
-      },
-      { threshold: 0 },
-    );
-    observer.observe(container);
+      };
+      tick();
 
-    const tick = () => {
-      rafId = requestAnimationFrame(tick);
-      if (!isVisible) return;
-
-      const now = performance.now();
-      const elapsed = (now - start) / 1000;
-
-      // Smooth cursor + derive velocity (signed, in normalized units).
-      prevSmooth.x = smooth.x;
-      prevSmooth.y = smooth.y;
-      smooth.x += (target.x - smooth.x) * 0.07;
-      smooth.y += (target.y - smooth.y) * 0.07;
-      // Damped velocity — only carries recent motion energy.
-      vel.x = vel.x * 0.85 + (smooth.x - prevSmooth.x) * 0.55;
-      vel.y = vel.y * 0.85 + (smooth.y - prevSmooth.y) * 0.55;
-
-      // Decay hover after 1.6s of no input — feels like the field "settles".
-      if (now - lastInputAt > 1600) targetHover = 0;
-      currentHover += (targetHover - currentHover) * 0.05;
-
-      currentDark += (targetDark - currentDark) * 0.06;
-
-      program.uniforms.uTime.value = elapsed;
-      program.uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height];
-      program.uniforms.uMouse.value = [smooth.x, smooth.y];
-      program.uniforms.uMouseVel.value = [vel.x, vel.y];
-      program.uniforms.uDark.value = currentDark;
-      program.uniforms.uHover.value = currentHover;
-
-      renderer.render({ scene: mesh });
+      teardown = () => {
+        cancelAnimationFrame(rafId);
+        observer.disconnect();
+        themeObserver.disconnect();
+        document.removeEventListener("visibilitychange", onVisibility);
+        window.removeEventListener("resize", setSize);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("touchmove", onTouchMove);
+        if (gl.canvas.parentNode) {
+          gl.canvas.parentNode.removeChild(gl.canvas);
+        }
+      };
     };
-    tick();
+
+    // Schedule the deferred init.
+    const ric = (
+      window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      }
+    ).requestIdleCallback;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    if (typeof ric === "function") {
+      idleId = ric(init, { timeout: 400 });
+    } else {
+      timeoutId = window.setTimeout(init, 140);
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-      themeObserver.disconnect();
-      window.removeEventListener("resize", setSize);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("touchmove", onTouchMove);
-      if (gl.canvas.parentNode) {
-        gl.canvas.parentNode.removeChild(gl.canvas);
-      }
+      cancelled = true;
+      const cic = (window as Window & { cancelIdleCallback?: (id: number) => void })
+        .cancelIdleCallback;
+      if (idleId !== undefined && typeof cic === "function") cic(idleId);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      teardown?.();
     };
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className="absolute inset-0 -z-10 overflow-hidden"
-      aria-hidden="true"
-    />
+    <div ref={containerRef} className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true" />
   );
 }

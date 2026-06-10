@@ -331,7 +331,7 @@ function Cta() {
         </Reveal>
         <Reveal delay={0.15}>
           <div className="mt-14 flex flex-col gap-6 md:flex-row md:items-center md:gap-10">
-            <Button href="/contact">案件のご相談はこちら</Button>
+            <Button href="/contact">まずは気軽にご相談</Button>
             <Button href="/about" variant="minimal">
               Aboutを読む
             </Button>

@@ -43,7 +43,7 @@ export function AvailabilityBadge({ className, variant = "pill" }: Props) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2.5 rounded-full border border-foreground/15 bg-background/70 px-3.5 py-1.5 backdrop-blur-sm font-mono text-[11px] uppercase tracking-[0.18em]",
+        "glass glass-sheen inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em]",
         className,
       )}
       role="status"

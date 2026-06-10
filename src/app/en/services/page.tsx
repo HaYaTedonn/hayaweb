@@ -5,12 +5,12 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Six offerings (web systems, construction DX, Excel/VBA, iPad apps, web production, AI integration) across three engagement shapes (monthly engagement, fixed-scope project, one-off advisory).",
+    "Six things I do (business web systems, digitalizing the field, Excel/VBA, iPad apps, web production, AI) across three ways to work (monthly engagement, fixed-scope project, one-off advisory). Any industry, any size — the smaller the question, the more welcome.",
   openGraph: {
     locale: "en_US",
     title: "Services — hayaweb",
     description:
-      "Six offerings × three engagement shapes. End-to-end engineering from a solo practice.",
+      "Six things I do, three ways to work. Any industry, any size — from the smallest task, built solo.",
   },
   alternates: {
     canonical: `${siteUrl}/en/services`,

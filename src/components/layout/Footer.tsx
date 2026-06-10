@@ -12,7 +12,7 @@ const fallback = {
     site: "Site",
     connect: "Connect",
     description:
-      "建設業務に強い、フルスタック。 Webシステム / iPadアプリ / Excel自動化 / AI活用で、現場で使える仕組みを一人で形にします。",
+      "業種も規模も問いません。 Webサイト、業務アプリ、Excelの自動化、AIの活用まで。 小さな困りごとから、ひとりで形にします。",
     location: "Tokyo, JP — Designed & built in-house.",
     copyright: "© 2026 hayaweb. All rights reserved.",
   },

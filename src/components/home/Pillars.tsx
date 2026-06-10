@@ -8,26 +8,26 @@ import { useLocale } from "@/lib/i18n";
 const fallback = {
   pillars: {
     eyebrow: "[ 03 / Pillars ]",
-    title: "要件定義から、運用まで。",
-    sub: "End-to-end engineering across game, web, and embedded.",
+    title: "まずは、\n話を聞くところから。",
+    sub: "聞く・合わせる・小さく始める。大事にしているのは、この3つです。",
     items: [
       {
         no: "01",
-        title: "PM + Dev",
-        jp: "一人で握る。最短で動かす。",
-        desc: "要件定義からリリース、運用まで。PMもエンジニアも、一人でやり切ります。",
+        title: "まず、聞く",
+        jp: "困りごとと、普段のやり方を。",
+        desc: "業種も会社の規模も問いません。何に時間を取られているのか、普段のやり方まで聞かせていただいてから、進め方を一緒に考えます。",
       },
       {
         no: "02",
-        title: "Full-stack",
-        jp: "フロント〜バック。設計から運用まで。",
-        desc: "PHP / Laravel / React / Next.js / MySQL / Swift。技術領域を横断します。",
+        title: "手段は、選ばない",
+        jp: "Web、アプリ、Excel、AI。",
+        desc: "Webアプリも、Excelの自動化も、AIの活用も。流行りではなく、その困りごとに一番合う方法を選びます。",
       },
       {
         no: "03",
-        title: "Domain-agnostic",
-        jp: "業種を選ばない。ゲーム / Web / 組込。",
-        desc: "建設、医療、業務改善。ドメインを越えて、最速で価値を返します。",
+        title: "小さく、始める",
+        jp: "作って、使いながら直す。",
+        desc: "いきなり大きくは作りません。一番困っているところから小さく始めて、使っていただきながら育てていきます。",
       },
     ],
   },

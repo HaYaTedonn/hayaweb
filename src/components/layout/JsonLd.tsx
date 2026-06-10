@@ -18,17 +18,17 @@ const personLd = {
   familyName: "鈴木",
   url: baseUrl,
   image: `${baseUrl}/portrait.webp`,
-  jobTitle: "Full-stack Engineer / Construction-industry DX",
+  jobTitle: "Full-stack Engineer",
   description:
-    "建設業務に強いフルスタックエンジニア。 Webシステム / iPadアプリ / Excel自動化 / AI活用を横断し、現場で本当に使える仕組みを設計・開発します。",
+    "業種を問わず、会社の困りごとを解決するフルスタックエンジニア。 Webサイト / 業務アプリ / Excel自動化 / AI活用まで、どんなに小さなことからでも、ひとりで設計・開発します。",
   email: "mailto:h.suzuki.works77@gmail.com",
   sameAs: ["https://x.com/hayatedonda"],
   knowsAbout: [
     "Software Engineering",
     "Project Management",
     "Full-stack Development",
-    "Construction Industry DX",
     "Business Process Improvement",
+    "Workflow Digitalization",
     "PHP",
     "Laravel",
     "CodeIgniter",
@@ -70,7 +70,7 @@ const professionalServiceLd = {
   },
   serviceType: [
     "業務Webシステム開発",
-    "建設業務 DX",
+    "現場のデジタル化",
     "iPadアプリ開発",
     "Excel・VBA 自動化",
     "Webサイト・LP制作",
@@ -99,9 +99,9 @@ const professionalServiceLd = {
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          name: "建設業務 DX",
+          name: "現場のデジタル化",
           description:
-            "建設業の図面・写真台帳・作業日報・備品管理・Excel台帳を、現場に合わせてデジタル化。",
+            "台帳・日報・写真管理・備品管理など、紙やExcelで回している現場の作業を、業種を問わずデジタル化。",
         },
       },
       {
@@ -227,11 +227,7 @@ export function CaseStudyJsonLd({
 /**
  * `BreadcrumbList` for sub-pages. Pass the trail in order, root included.
  */
-export function BreadcrumbJsonLd({
-  trail,
-}: {
-  trail: Array<{ name: string; url: string }>;
-}) {
+export function BreadcrumbJsonLd({ trail }: { trail: Array<{ name: string; url: string }> }) {
   const ld = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

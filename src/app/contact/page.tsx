@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "案件のご相談、お見積もり、その他のお問い合わせ。フォームから送信、もしくはメール・X DMから直接ご連絡ください。",
+    "ご相談、お見積もり、ちょっとした質問まで。「こんなこと聞いていいのかな」でも大丈夫です。フォーム、もしくはメール・X DMから、お気軽にご連絡ください。",
   alternates: {
     canonical: `${siteUrl}/contact`,
     languages: {

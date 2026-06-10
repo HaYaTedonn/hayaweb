@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Works",
   description:
-    "建設業の業務統合システム、現場用iPadアプリ (FAR-Pad)、大手医療系プラットフォーム、社内Webツール、Excel業務改善。 紙とExcelで動いていた業務を、現場で使える形に変えてきたケーススタディ。",
+    "これまで手がけた仕事の一例。業務統合システム、現場用iPadアプリ (FAR-Pad)、医療系プラットフォーム、社内Webツール、Excelの改善。業種はさまざま。紙やExcelで回していた作業を、使える形に変えてきたケーススタディ。",
   alternates: {
     canonical: `${siteUrl}/works`,
     languages: {

@@ -1,8 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";
-export const alt =
-  "hayaweb — 鈴木 颯 / Hayate Suzuki — 現場業務に強い、Web・アプリ開発。";
+export const alt = "hayaweb — 鈴木 颯 / Hayate Suzuki — 現場業務に強い、Web・アプリ開発。";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -12,8 +11,7 @@ export default async function OpenGraphImage() {
       style={{
         width: "100%",
         height: "100%",
-        background:
-          "linear-gradient(135deg, #fafaf9 0%, #f1efeb 50%, #e7e4de 100%)",
+        background: "linear-gradient(135deg, #fafaf9 0%, #f1efeb 50%, #e7e4de 100%)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -44,16 +42,16 @@ export default async function OpenGraphImage() {
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div
           style={{
-            fontSize: 124,
+            fontSize: 96,
             fontWeight: 600,
             letterSpacing: "-0.045em",
-            lineHeight: 0.94,
+            lineHeight: 0.96,
             display: "flex",
             flexDirection: "column",
           }}
         >
-          <span>現場業務に強い、</span>
-          <span>Web・アプリ開発。</span>
+          <span>どんな業種でも、</span>
+          <span>小さな困りごとから。</span>
         </div>
       </div>
 
@@ -76,9 +74,9 @@ export default async function OpenGraphImage() {
             flexDirection: "column",
           }}
         >
-          <span>建設業の紙・Excel・PDF業務を、</span>
-          <span>Webシステム / iPadアプリ / Excel自動化 / AI活用で。</span>
-          <span>現場で本当に使える仕組みを、一人で形に。</span>
+          <span>紙やExcelの手作業、ちょっとした自動化、</span>
+          <span>Webサイトや業務アプリまで。業種も規模も問いません。</span>
+          <span>小さなことから、ひとりで形にします。</span>
         </div>
         <div
           style={{
@@ -93,7 +91,7 @@ export default async function OpenGraphImage() {
             flexDirection: "column",
           }}
         >
-          <span>Field-first.</span>
+          <span>Any industry, any size.</span>
           <span>Web · iPad · Excel · AI.</span>
         </div>
       </div>

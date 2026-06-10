@@ -79,11 +79,11 @@ export const caseStudies: readonly CaseStudy[] = [
     category: "Construction × Full-stack",
     client: "建設業 / 一次請け（守秘のため社名非公開）",
     title: {
-      jp: "勤怠から請求まで、現場の業務を一気通貫で。",
+      jp: "勤怠から請求まで、現場の業務をひと続きに。",
       en: "From timesheets to invoicing — one stack for one site.",
     },
     summary:
-      "紙とExcelで運用されていた現場の業務を、勤怠・請求・業者ポータルとして一気通貫のシステムに統合。要件定義から運用設計、定着支援まで一人で完結。",
+      "紙とExcelで運用されていた現場の業務を、勤怠・請求・業者ポータルとしてひとつのシステムにまとめました。要件定義から運用設計、定着まで一人で担当。",
     period: "2022 – 2024",
     role: "PM / Full-stack Engineer",
     team: "1名（一人完結）",
@@ -305,8 +305,8 @@ export const caseStudies: readonly CaseStudy[] = [
         body: "WordPress や no-code には頼らず、Next.js + Tailwind で要件に合わせて1から実装。差別化と保守性を両立。装飾を盛らず、タイポグラフィと余白で品位を出す。",
       },
       {
-        title: "フロント・バック・運用まで一気通貫",
-        body: "問い合わせフォーム、管理画面、DB連携、アクセス解析、SEO構造化データまでまとめて提案。発注先を分けないため、責任の所在もシンプル。",
+        title: "フロント・バック・運用まで、ひとりで",
+        body: "問い合わせフォーム、管理画面、DB連携、アクセス解析、SEO構造化データまでまとめて対応。発注先を分けないので、責任の所在もシンプルです。",
       },
       {
         title: "実例としての hayaweb.jp",

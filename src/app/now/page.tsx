@@ -30,7 +30,7 @@ const sections = [
       "React Server Components の実戦的なキャッシュ戦略",
       "Cache Components の本格採用判断 (Next.js 16+)",
       "View Transitions API の cross-document 対応事例",
-      "建築・建設業の業務フローの言語化 (案件の知見集約)",
+      "いろいろな業種の業務フローの言語化 (案件の知見集約)",
     ],
   },
   {
@@ -40,7 +40,7 @@ const sections = [
     items: [
       "個人事業の延長としての小規模法人化のタイミング設計",
       "受託と自社プロダクトの稼働比率の最適点",
-      "クライアントとの長期伴走モデルの作り方",
+      "お客さまと長くご一緒する、関わり方の作り方",
     ],
   },
   {
@@ -146,7 +146,7 @@ function Cta() {
         </Reveal>
         <Reveal delay={0.15}>
           <div className="mt-14 flex flex-col gap-6 md:flex-row md:items-center md:gap-10">
-            <Button href="/contact">案件のご相談はこちら</Button>
+            <Button href="/contact">まずは気軽にご相談</Button>
             <Button href="/uses" variant="minimal">
               Usesも見る
             </Button>

@@ -5,12 +5,12 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: "hayaweb — Hayate Suzuki" },
   description:
-    "Field-first, full-stack. Replacing the paper, Excel and PDF workflows of the construction industry with web systems, iPad apps, Excel automation, and AI — solo, end to end.",
+    "A full-stack engineer who solves businesses' troubles, whatever the industry or size. Websites, business apps, Excel automation, and AI — from the smallest task, built solo, end to end.",
   openGraph: {
     locale: "en_US",
     title: "hayaweb — Hayate Suzuki",
     description:
-      "Field-first full-stack engineer from Tokyo. Web, iPad, Excel, and AI for the people on the ground.",
+      "Full-stack engineer from Tokyo. Any industry, any size — websites, apps, Excel, and AI, from the smallest task up.",
   },
   alternates: {
     canonical: `${siteUrl}/en`,

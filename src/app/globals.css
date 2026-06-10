@@ -6,8 +6,13 @@
   --color-background: #fafaf9;
   --color-foreground: #0a0a0a;
   --color-subtle: #ebeae7;
-  --color-muted: #6b6b6b;
-  --color-faint: #b8b6b2;
+  /* Text tiers — both meet WCAG AA on the light background:
+     muted ≈ 6.9:1, faint ≈ 4.8:1 (was 1.9:1, failing). The decorative
+     hairline tier lives separately in --color-line so borders can stay
+     delicate without dragging meaningful labels below AA. */
+  --color-muted: #5e5d5a;
+  --color-faint: #6f6d69;
+  --color-line: #d8d6d2;
   --color-accent: #0a0a0a;
   --color-inverse: #ffffff;
 
@@ -23,8 +28,10 @@
   --color-background: #0a0a0a;
   --color-foreground: #f5f4f0;
   --color-subtle: #1a1a18;
-  --color-muted: #8b8a85;
-  --color-faint: #4a4945;
+  /* Dark tiers — muted ≈ 7:1, faint ≈ 4.6:1 on #0a0a0a (faint was ~1.6:1). */
+  --color-muted: #9d9c96;
+  --color-faint: #807f7a;
+  --color-line: #2a2a27;
   --color-accent: #f5f4f0;
   --color-inverse: #0a0a0a;
 }
@@ -44,6 +51,80 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Glass sheen — a soft specular highlight that travels across a surface. */
+@keyframes glass-sheen {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.55;
+  }
+  60%,
+  100% {
+    transform: translateX(230%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+/* Slow ambient float — used on glass cards / accents for life without noise. */
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Conic aurora drift behind glass panels — very low intensity. */
+@keyframes aurora-pan {
+  0% {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(6%, 4%, 0) rotate(360deg);
+  }
+}
+
+/* Kinetic clip — a wipe used to introduce display type, scrubbed by GSAP
+   when present and self-running as a graceful fallback otherwise. */
+@keyframes wipe-up {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* CSS-only entrance reveals — these run at FIRST PAINT without waiting for
+   the JS bundle, so above-the-fold content (hero) is visible immediately.
+   line-rise pairs with an overflow-hidden parent for a masked line reveal;
+   reveal-up is a generic fade-up. Both use animation-fill-mode: both at the
+   call site, and are gated by motion-safe: so reduced-motion shows the final
+   (visible) state instantly. */
+@keyframes line-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -180,6 +261,92 @@
     letter-spacing: -0.045em;
     line-height: 0.92;
     font-feature-settings: "ss01" 1, "cv11" 1;
+  }
+
+  /* CJK display wrapping — never break between kanji/kana within a clause.
+     The browser may only break at the explicit clause boundaries (rendered
+     as inline-blocks) and, as a last resort on extreme overflow, anywhere.
+     Kills the "現場業務に強▸い、" mid-word wrap on narrow viewports. */
+  .text-cjk-wrap {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
+
+  /* ────────────────────────────────────────────────────────────
+   * Glassmorphism — layered translucent surfaces.
+   * `.glass` is the base panel; `.glass-strong` for floating chrome
+   * (header, dialogs). Both fall back to a solid tint where
+   * backdrop-filter is unsupported. A `.glass-sheen` child adds a
+   * one-shot specular sweep on hover.
+   * ──────────────────────────────────────────────────────────── */
+  .glass {
+    background: color-mix(in oklab, var(--color-background) 58%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-foreground) 9%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, #fff 28%, transparent),
+      0 12px 40px -18px color-mix(in oklab, var(--color-foreground) 40%, transparent);
+  }
+  .glass-strong {
+    background: color-mix(in oklab, var(--color-background) 70%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-foreground) 11%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, #fff 22%, transparent),
+      0 8px 30px -16px color-mix(in oklab, var(--color-foreground) 45%, transparent);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .glass,
+    .glass-strong {
+      backdrop-filter: blur(16px) saturate(1.7);
+      -webkit-backdrop-filter: blur(16px) saturate(1.7);
+      background: color-mix(in oklab, var(--color-background) 42%, transparent);
+    }
+    .glass-strong {
+      background: color-mix(in oklab, var(--color-background) 55%, transparent);
+    }
+  }
+
+  /* Travelling sheen overlay — attach to a positioned, overflow-hidden
+     element; reveals on group hover. */
+  .glass-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-sheen::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      color-mix(in oklab, #fff 38%, transparent),
+      transparent
+    );
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .group:hover .glass-sheen::after,
+  .glass-sheen:hover::after {
+    animation: glass-sheen 1100ms var(--ease-out-expo);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .group:hover .glass-sheen::after,
+    .glass-sheen:hover::after {
+      animation: none;
+    }
+  }
+
+  .animate-float-soft {
+    animation: float-soft 7s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-float-soft {
+      animation: none;
+    }
   }
 
   .text-balance {

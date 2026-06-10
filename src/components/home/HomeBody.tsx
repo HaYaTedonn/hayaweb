@@ -6,13 +6,13 @@ import { VisitorGuide } from "@/components/home/VisitorGuide";
 import { Voices } from "@/components/home/Voices";
 
 const brandStripItems = [
-  "Field-first engineering",
-  "Construction × SMB DX",
+  "Any industry, any size",
+  "However small the task",
   "Web / iPad / Excel / AI",
   "Engineer × PM",
   "Available for engagement",
   "Tokyo, JP — full remote",
-  "From paper & Excel to systems that get used",
+  "From paper & Excel to tools you'll keep using",
 ] as const;
 
 export function HomeBody() {
