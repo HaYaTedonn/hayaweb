@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:onamae": "STAGE=onamae next build",
+    "build:hayaweb": "STAGE=hayaweb next build",
     "start": "next start",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

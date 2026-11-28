@@ -1,4 +1,18 @@
-# hayaweb - お名前.com 共用サーバー設置用 .htaccess
+# hayaweb - https://hayaweb.jp/ 直下に置く .htaccess
+#   同じドメインの /taiko/（太鼓LIVE）にもこの設定が引き継がれるので、
+#   サイト全体に効く書き方（ヘッダー一括付与など）は避ける。
+
+# www 付き・http で来たら https://hayaweb.jp/ へまとめる
+#   （/taiko/ は自前の RewriteEngine を持つので、ここの規則は引き継がれない）
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^www\.hayaweb\.jp$ [NC]
+    RewriteRule ^ https://hayaweb.jp%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://hayaweb.jp%{REQUEST_URI} [R=301,L]
+</IfModule>
 # Next.js 静的エクスポートで拡張子なしで出力されるファイルのMIMEタイプを明示
 
 <Files "icon">
@@ -67,10 +81,5 @@ AddType text/xml .xml
     AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
 </IfModule>
 
-# 暫定URLのため検索エンジンを完全ブロック
-<IfModule mod_headers.c>
-    Header set X-Robots-Tag "noindex, nofollow"
-</IfModule>
-
 # カスタム404ページ
-ErrorDocument 404 /hayaweb/404.html
+ErrorDocument 404 /404.html

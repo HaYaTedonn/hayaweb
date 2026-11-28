@@ -2,7 +2,11 @@ import nextMdx from "@next/mdx";
 import type { NextConfig } from "next";
 
 const stage = process.env.STAGE ?? "dev";
+// onamae  : 旧・暫定設置（https://…onamaeweb.jp/hayaweb/ の下）
+// hayaweb : 本番（https://hayaweb.jp/ の直下）。どちらも静的に書き出してサーバーへ置く
 const isOnamae = stage === "onamae";
+const isStaticExport = isOnamae || stage === "hayaweb";
+const basePath = isOnamae ? "/hayaweb" : "";
 
 // NOTE: Turbopack requires serializable plugin references (strings),
 // not function imports. The MDX runtime resolves these names from node_modules.
@@ -33,14 +37,13 @@ const baseConfig: NextConfig = {
 
   // Expose basePath to client code so asset() helper can prefix public-folder URLs.
   env: {
-    NEXT_PUBLIC_BASE_PATH: isOnamae ? "/hayaweb" : "",
+    NEXT_PUBLIC_BASE_PATH: basePath,
   },
 
-  ...(isOnamae
+  ...(isStaticExport
     ? {
         output: "export" as const,
-        basePath: "/hayaweb",
-        assetPrefix: "/hayaweb",
+        ...(basePath ? { basePath, assetPrefix: basePath } : {}),
         trailingSlash: true,
         images: {
           unoptimized: true,

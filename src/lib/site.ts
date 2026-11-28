@@ -1,6 +1,6 @@
 // 公開URL / 暫定URL の切替
 // STAGE=onamae → お名前.com共用サーバー暫定設置
-// それ以外      → hayaweb.jp 本番想定
+// それ以外      → hayaweb.jp 本番（STAGE=hayaweb で直下に静的書き出し）
 
 const stage = process.env.STAGE ?? "dev";
 export const isOnamae = stage === "onamae";

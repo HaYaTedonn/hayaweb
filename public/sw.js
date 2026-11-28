@@ -3,7 +3,7 @@
  * Bump CACHE_VERSION when deploying to invalidate old caches.
  */
 
-const CACHE_VERSION = "hayaweb-v9-2026-05-29-phase4";
+const CACHE_VERSION = "hayaweb-v10-2026-11-29-root";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -40,6 +40,9 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // 同じドメインの別サイト（太鼓LIVE）には一切手を出さない。
+  // 太鼓LIVE は /taiko/ に自前の Service Worker を持っている。
+  if (url.pathname === "/taiko" || url.pathname.startsWith("/taiko/")) return;
 
   // HTML/navigation requests: ALWAYS network-first; never serve stale HTML.
   if (
