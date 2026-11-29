@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { getLocaleFromPath, localizeHref } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { siteUrl } from "@/lib/site";
 import { caseStudies } from "@/lib/works";
 
 type Item = {
@@ -22,7 +23,7 @@ type Item = {
 const BIO_SHORT =
   "鈴木 颯（Hayate Suzuki）。業種を問わず、会社の困りごとを解決するフルスタックエンジニア。Webサイト・業務アプリ・Excelの自動化・AIの活用まで、小さなことからひとりで設計・実装している。屋号は hayaweb。";
 
-const SITE_URL = "https://hayaweb.jp";
+const SITE_URL = siteUrl;
 
 function copy(text: string): Promise<void> {
   if (typeof navigator === "undefined" || !navigator.clipboard) {

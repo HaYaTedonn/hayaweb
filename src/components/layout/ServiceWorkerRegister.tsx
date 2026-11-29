@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { asset } from "@/lib/asset";
 
 export function ServiceWorkerRegister() {
   useEffect(() => {
@@ -10,7 +11,7 @@ export function ServiceWorkerRegister() {
 
     // Register and force update check on every page load to catch new deployments fast.
     navigator.serviceWorker
-      .register("/sw.js", { updateViaCache: "none" })
+      .register(asset("/sw.js"), { scope: asset("/"), updateViaCache: "none" })
       .then((reg) => {
         reg.update().catch(() => undefined);
         if (reg.waiting) {

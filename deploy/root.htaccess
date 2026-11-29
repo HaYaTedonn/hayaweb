@@ -1,0 +1,21 @@
+# hayaweb.jp の直下（~/public_html/hayaweb.jp/.htaccess）に置くもの。
+#   直下には何も置かない。並んでいるのは /hp/（ポートフォリオ）・/taiko/・/dongaihiroba/。
+#   /hp/ /taiko/ /dongaihiroba/ はそれぞれ自分の RewriteEngine を持つので、下の書き換えは引き継がれない。
+
+# 一覧を見せない（直下を開くと 403）
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # www 付き・http で来たら https://hayaweb.jp/ へまとめる
+    RewriteCond %{HTTP_HOST} ^www\.hayaweb\.jp$ [NC]
+    RewriteRule ^ https://hayaweb.jp%{REQUEST_URI} [R=301,L]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://hayaweb.jp%{REQUEST_URI} [R=301,L]
+
+    # 2026-11-29 の数時間だけポートフォリオを直下に置いていた。そのときのページは /hp/ の同じ場所へ移す
+    RewriteRule ^(about|works|services|contact|journal|lab|playground|now|uses|colophon|press-kit|ask|en|offline)(/.*)?$ /hp/$1$2 [R=301,L]
+    RewriteRule ^(feed\.xml|sitemap\.xml|manifest\.webmanifest|portrait\.webp|opengraph-image|icon|apple-icon)$ /hp/$1 [R=301,L]
+</IfModule>

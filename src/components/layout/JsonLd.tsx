@@ -1,4 +1,6 @@
-const baseUrl = "https://hayaweb.jp";
+import { siteUrl } from "@/lib/site";
+
+const baseUrl = siteUrl;
 
 /**
  * Schema.org structured data, emitted globally from <head>.

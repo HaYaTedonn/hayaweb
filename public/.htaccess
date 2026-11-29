@@ -1,6 +1,5 @@
-# hayaweb - https://hayaweb.jp/ 直下に置く .htaccess
-#   同じドメインの /taiko/（太鼓LIVE）にもこの設定が引き継がれるので、
-#   サイト全体に効く書き方（ヘッダー一括付与など）は避ける。
+# hayaweb - https://hayaweb.jp/hp/ に置く .htaccess
+#   ドメインの直下（hayaweb.jp/）は空けてあり、その .htaccess はこのリポジトリの deploy/root.htaccess。
 
 # www 付き・http で来たら https://hayaweb.jp/ へまとめる
 #   （/taiko/ は自前の RewriteEngine を持つので、ここの規則は引き継がれない）
@@ -82,4 +81,4 @@ AddType text/xml .xml
 </IfModule>
 
 # カスタム404ページ
-ErrorDocument 404 /404.html
+ErrorDocument 404 /hp/404.html

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
+import { asset } from "@/lib/asset";
 import { useLocale, useLocalizedHref } from "@/lib/i18n";
 
 const fallback = {
@@ -113,7 +114,7 @@ export function Footer() {
             <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
               {siteLinks.map((l) => (
                 <li key={l.href}>
-                  <a href={localize(l.href)} className="link-underline hover:text-foreground">
+                  <a href={asset(localize(l.href))} className="link-underline hover:text-foreground">
                     {l.label}
                   </a>
                 </li>

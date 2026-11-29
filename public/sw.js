@@ -3,11 +3,14 @@
  * Bump CACHE_VERSION when deploying to invalidate old caches.
  */
 
-const CACHE_VERSION = "hayaweb-v11-2026-11-29-root";
+const CACHE_VERSION = "hayaweb-v12-2026-11-29-hp";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
-const STATIC_ASSETS = ["/", "/offline", "/manifest.webmanifest"];
+// 置き場所（/hp/ など）は登録したときの scope から決める。直下でも /hp/ でも同じファイルで動く。
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
+
+const STATIC_ASSETS = [BASE + "/", BASE + "/offline", BASE + "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   // Activate immediately, do not wait for tabs to close
@@ -40,10 +43,8 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  // 同じドメインに同居している別サイトには一切手を出さない（キャッシュもしない）。
-  //   /taiko/        太鼓LIVE（自前の Service Worker を持っている）
-  //   /dongaihiroba/ ドンガイひろば（画像を同じ名前のまま差しかえるので、キャッシュすると古い絵が出る）
-  if (/^\/(taiko|dongaihiroba)(\/|$)/.test(url.pathname)) return;
+  // このサイトの下（BASE/）だけを扱う。同じドメインの /taiko/・/dongaihiroba/ などには一切手を出さない。
+  if (!url.pathname.startsWith(BASE + "/")) return;
 
   // HTML/navigation requests: ALWAYS network-first; never serve stale HTML.
   if (
@@ -57,8 +58,8 @@ self.addEventListener("fetch", (event) => {
 
   // Hashed Next.js assets: cache-first (immutable hash filenames)
   if (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/_next/image") ||
+    url.pathname.startsWith(BASE + "/_next/static/") ||
+    url.pathname.startsWith(BASE + "/_next/image") ||
     /\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(url.pathname)
   ) {
     event.respondWith(cacheFirst(request));
@@ -76,7 +77,7 @@ async function networkFirstNoStore(request) {
   } catch {
     const cached = await caches.match(request);
     if (cached) return cached;
-    return caches.match("/offline");
+    return caches.match(BASE + "/offline");
   }
 }
 
